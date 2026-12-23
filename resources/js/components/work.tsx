@@ -1,5 +1,6 @@
-import { ChevronDown, Copy, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronDown, Copy, LayoutList, Plus, Trash2 } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+import { Badge, CATEGORY, CategoryBadge, type Tint } from '@/components/category';
 import { Field, NumberInput } from '@/components/inputs';
 import { Button, Dialog, Empty, Tag } from '@/components/ui';
 import {
@@ -55,52 +56,109 @@ export function Work({
     writable: boolean;
 }) {
     const { t, label, money } = useText();
-    const [adding, setAdding] = useState(false);
+    /** The category work is being added to, or "any". */
+    const [adding, setAdding] = useState<SectionKey | 'any' | null>(null);
+    const [shown, setShown] = useState<SectionKey | 'all'>('all');
     const [open, setOpen] = useState<string | null>(null);
     const change = (item: Item) => onItems(data.items.map((old) => (old.id === item.id ? item : old)));
+    const rowsOf = (section: SectionKey) => result.rows.filter((row) => row.item.section === section);
+    const amountOf = (section: SectionKey) => result.sections.find((entry) => entry.key === section)?.amount ?? 0;
 
     function add(choice: (typeof CHOICES)[number]) {
+        const section = choice.kind === 'lump' && adding && adding !== 'any' ? adding : choice.section;
         const item: Item = {
             id: newId(),
-            section: choice.section,
+            section,
             kind: choice.kind,
             title: choice.key === 'lump' ? '' : t(`kind.${choice.key}` as Key),
             lines: [emptyLine()],
             ...choice.more,
         };
         onItems([...data.items, item]);
-        setAdding(false);
+        setAdding(null);
+        setShown((now) => (now === 'all' ? now : section));
         setOpen(item.id);
     }
 
     const addButton = writable && (
-        <Button onClick={() => setAdding(true)}>
+        <Button onClick={() => setAdding('any')}>
             <Plus className="size-5" aria-hidden />
             {t('work.add')}
         </Button>
     );
+    const own = CHOICES[CHOICES.length - 1];
+    const choices = SECTIONS.filter((section) => adding === 'any' || adding === section).map((section) => ({
+        section,
+        list: CHOICES.filter((choice) => choice.section === section || (adding === section && choice === own)),
+    }));
+
+    if (data.items.length === 0 && adding === null) {
+        return (
+            <Empty title={t('work.empty')} action={addButton}>
+                {t('work.empty_note')}
+            </Empty>
+        );
+    }
 
     return (
-        <>
-            {data.items.length === 0 && (
-                <Empty title={t('work.empty')} action={addButton}>
-                    {t('work.empty_note')}
-                </Empty>
-            )}
-            {SECTIONS.map((section) => {
-                const rows = result.rows.filter((row) => row.item.section === section);
+        <div className="grid items-start gap-5 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+            <div className="grid min-w-0 gap-3 lg:sticky lg:top-4">
+                <h2 className="text-lg max-lg:sr-only">{t('work.categories')}</h2>
+                <div role="group" aria-label={t('work.categories')} className="flex gap-2 overflow-x-auto pb-1 lg:grid lg:gap-1.5 lg:pb-0">
+                    <CategoryButton
+                        name={t('work.all')}
+                        note={t('work.count', { n: data.items.length })}
+                        amount={money(result.subtotal)}
+                        badge={<Badge icon={LayoutList} tint="slate" small />}
+                        tint="slate"
+                        on={shown === 'all'}
+                        onClick={() => setShown('all')}
+                    />
+                    {SECTIONS.map((section) => (
+                        <CategoryButton
+                            key={section}
+                            name={label('section', section)}
+                            note={t('work.count', { n: rowsOf(section).length })}
+                            amount={money(amountOf(section))}
+                            badge={<CategoryBadge section={section} small />}
+                            tint={CATEGORY[section].tint}
+                            on={shown === section}
+                            onClick={() => setShown(section)}
+                        />
+                    ))}
+                </div>
+                <span className="grid max-lg:hidden">{addButton}</span>
+            </div>
+            <div className="min-w-0">
+                {SECTIONS.filter((section) => (shown === 'all' ? rowsOf(section).length > 0 : shown === section)).map((section) => {
+                    const name = label('section', section);
 
-                return (
-                    rows.length > 0 && (
-                        <section key={section} className="mb-6">
-                            <h2 className="mb-2 flex items-baseline justify-between gap-3 text-lg">
-                                {label('section', section)}
-                                <span className="font-sans text-base text-soft">
-                                    {money(result.sections.find((entry) => entry.key === section)?.amount ?? 0)}
+                    return (
+                        <section key={section} data-tint={CATEGORY[section].tint} className="sheet mb-5 overflow-hidden">
+                            <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-tint-wash px-4 py-3">
+                                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-tint text-sheet">
+                                    <Picture section={section} />
                                 </span>
-                            </h2>
-                            <div className="sheet divide-y divide-line">
-                                {rows.map((row) => (
+                                <span className="min-w-0 flex-1">
+                                    <h2 className="text-lg">{name}</h2>
+                                    <span className="block text-sm text-soft">{t('work.count', { n: rowsOf(section).length })}</span>
+                                </span>
+                                <span className="font-display text-lg font-bold whitespace-nowrap">{money(amountOf(section))}</span>
+                                {writable && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setAdding(section)}
+                                        aria-label={t('work.add_to', { name })}
+                                        title={t('work.add_to', { name })}
+                                        className="grid size-11 place-items-center rounded-xl border border-tint text-tint hover:bg-sheet"
+                                    >
+                                        <Plus className="size-5" aria-hidden />
+                                    </button>
+                                )}
+                            </header>
+                            <div className="divide-y divide-line">
+                                {rowsOf(section).length === 0 && <p className="px-4 py-6 text-center text-soft">{t('work.none_here')}</p>}
+                                {rowsOf(section).map((row) => (
                                     <WorkRow
                                         key={row.item.id}
                                         row={row}
@@ -121,26 +179,81 @@ export function Work({
                                 ))}
                             </div>
                         </section>
-                    )
-                );
-            })}
-            {data.items.length > 0 && addButton}
-            <Dialog title={t('work.choose')} open={adding} onClose={() => setAdding(false)}>
-                <div className="grid gap-2 sm:grid-cols-2">
-                    {CHOICES.map((choice) => (
-                        <button
-                            key={choice.key}
-                            type="button"
-                            onClick={() => add(choice)}
-                            className="min-h-14 rounded-xl border border-line px-4 py-2 text-left hover:bg-sunk"
-                        >
-                            <span className="block font-semibold">{t(`kind.${choice.key}` as Key)}</span>
-                            <span className="block text-sm text-soft">{t(`kind.${choice.key}_note` as Key)}</span>
-                        </button>
-                    ))}
+                    );
+                })}
+                <span className="grid lg:hidden">{addButton}</span>
+            </div>
+            <Dialog title={t('work.choose')} open={adding !== null} onClose={() => setAdding(null)}>
+                <div className="grid gap-5">
+                    {choices
+                        .filter(({ list }) => list.length > 0)
+                        .map(({ section, list }) => (
+                            <section key={section}>
+                                <h3 className="mb-2 flex items-center gap-2.5 text-base">
+                                    <CategoryBadge section={section} small />
+                                    {label('section', section)}
+                                </h3>
+                                <div className="grid gap-2 sm:grid-cols-2">
+                                    {list.map((choice) => (
+                                        <button
+                                            key={choice.key}
+                                            type="button"
+                                            onClick={() => add(choice)}
+                                            className="min-h-14 rounded-xl border border-line px-4 py-2 text-left hover:border-brand hover:bg-sunk"
+                                        >
+                                            <span className="block font-semibold">{t(`kind.${choice.key}` as Key)}</span>
+                                            <span className="block text-sm text-soft">{t(`kind.${choice.key}_note` as Key)}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </section>
+                        ))}
                 </div>
             </Dialog>
-        </>
+        </div>
+    );
+}
+
+function Picture({ section }: { section: SectionKey }) {
+    const Icon = CATEGORY[section].icon;
+
+    return <Icon className="size-5.5" />;
+}
+
+function CategoryButton({
+    name,
+    note,
+    amount,
+    badge,
+    tint,
+    on,
+    onClick,
+}: {
+    name: string;
+    note: string;
+    amount: string;
+    badge: ReactNode;
+    tint: Tint;
+    on: boolean;
+    onClick: () => void;
+}) {
+    return (
+        <button
+            type="button"
+            data-tint={tint}
+            aria-pressed={on}
+            onClick={onClick}
+            className="flex shrink-0 items-center gap-2.5 rounded-xl border border-line bg-sheet px-3 py-2 text-left leading-snug transition-colors hover:border-tint aria-pressed:border-tint aria-pressed:bg-tint-wash aria-pressed:ring-1 aria-pressed:ring-tint"
+        >
+            {badge}
+            <span className="min-w-0 flex-1">
+                <span className="block font-medium">{name}</span>
+                <span className="flex justify-between gap-3 text-sm whitespace-nowrap text-soft">
+                    <span className="max-lg:hidden">{note}</span>
+                    <span>{amount}</span>
+                </span>
+            </span>
+        </button>
     );
 }
 
@@ -380,7 +493,7 @@ function Lines({ item, onChange }: { item: Item; onChange: (item: Item) => void 
                                             type="button"
                                             aria-pressed={line.minus === true}
                                             onClick={() => set(line.id, { minus: !line.minus })}
-                                            className="min-h-11 rounded-lg px-2 text-sm font-medium text-teal hover:bg-sunk aria-pressed:bg-stop-wash aria-pressed:text-stop"
+                                            className="min-h-11 rounded-lg px-2 text-sm font-medium text-brand hover:bg-sunk aria-pressed:bg-stop-wash aria-pressed:text-stop"
                                         >
                                             {t('lines.minus')}
                                         </button>

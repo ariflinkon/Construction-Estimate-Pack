@@ -1,11 +1,32 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Calculator, Crown, ExternalLink, FolderOpen, LogOut, Settings, Tags, UploadCloud } from 'lucide-react';
+import {
+    Calculator,
+    ChevronsLeft,
+    ChevronsRight,
+    Crown,
+    ExternalLink,
+    FolderOpen,
+    LogOut,
+    Settings,
+    Tags,
+    UploadCloud,
+} from 'lucide-react';
 import { type PropsWithChildren, useState } from 'react';
 import { Dialog, Notice } from '@/components/ui';
-import { Brand, Flash, LanguageButton, ThemeButton } from '@/layouts/shared';
+import { Brand, Flash, LanguageButton, Mark, ThemeButton } from '@/layouts/shared';
 import { type Key, useText } from '@/lib/i18n';
 import { to } from '@/lib/path';
 import type { Shared } from '@/types';
+
+const MENU = 'estimate-menu';
+/** The menu is small unless this person opened it: the figures need the width. */
+function wasOpen(): boolean {
+    try {
+        return localStorage.getItem(MENU) === 'wide';
+    } catch {
+        return false;
+    }
+}
 
 type Item = { href: string; label: Key; icon: typeof Calculator };
 
@@ -22,8 +43,18 @@ export default function AppLayout({ children }: PropsWithChildren) {
     const { props, url } = usePage<Shared>();
     const { t, days } = useText();
     const [open, setOpen] = useState(false);
+    const [wide, setWide] = useState(wasOpen);
     const { user, access, site, plansPage } = props;
     const active = (href: string): boolean => url.startsWith(to(href));
+
+    function resize() {
+        setWide(!wide);
+        try {
+            localStorage.setItem(MENU, wide ? 'small' : 'wide');
+        } catch {
+            // Without storage it only lasts until the next page.
+        }
+    }
 
     const entry = (item: Item) => (
         <Link
@@ -31,16 +62,27 @@ export default function AppLayout({ children }: PropsWithChildren) {
             href={to(item.href)}
             onClick={() => setOpen(false)}
             aria-current={active(item.href) ? 'page' : undefined}
-            className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium transition-colors hover:bg-current/10 aria-[current=page]:bg-lime aria-[current=page]:text-rail"
+            className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium transition-colors hover:bg-current/10 aria-[current=page]:bg-signal aria-[current=page]:text-rail"
         >
             <item.icon className="size-5 shrink-0" aria-hidden />
+            {t(item.label)}
+        </Link>
+    );
+    const smallEntry = (item: Item) => (
+        <Link
+            key={item.href}
+            href={to(item.href)}
+            aria-current={active(item.href) ? 'page' : undefined}
+            className="flex min-h-15 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center text-xs leading-tight font-medium transition-colors hover:bg-current/10 aria-[current=page]:bg-signal aria-[current=page]:text-rail"
+        >
+            <item.icon className="size-5.5 shrink-0" aria-hidden />
             {t(item.label)}
         </Link>
     );
     const plan = access && (
         <div className="rounded-2xl border border-current/15 bg-current/5 p-4">
             <p className="flex items-center gap-2 font-semibold">
-                <Crown className="size-4 text-lime" aria-hidden />
+                <Crown className="size-4 text-signal" aria-hidden />
                 {access.plan ?? t('plan.none')}
             </p>
             <p className="mt-0.5 text-sm opacity-80">
@@ -51,7 +93,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
             {access.state !== 'active' && (
                 <a
                     href={plansPage}
-                    className="mt-3 flex min-h-11 items-center justify-center rounded-xl bg-lime px-3 font-semibold text-rail hover:brightness-95"
+                    className="mt-3 flex min-h-11 items-center justify-center rounded-xl bg-signal px-3 font-semibold text-rail hover:brightness-95"
                 >
                     {t('plan.choose')}
                 </a>
@@ -75,26 +117,60 @@ export default function AppLayout({ children }: PropsWithChildren) {
         </>
     );
     const initial = (
-        <span aria-hidden className="grid size-9 place-items-center rounded-full bg-teal font-display font-bold text-on-teal">
+        <span aria-hidden className="grid size-9 place-items-center rounded-full bg-brand font-display font-bold text-on-brand">
             {Array.from(user?.name ?? '')[0]}
         </span>
     );
 
     return (
-        <div className="min-h-dvh lg:grid lg:grid-cols-[17.5rem_1fr]">
+        <div className="min-h-dvh lg:grid lg:grid-cols-[auto_1fr]">
             <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-sheet focus:p-3">
                 {t('nav.skip')}
             </a>
-            <aside className="no-print deep sticky top-0 hidden h-dvh flex-col gap-1 overflow-y-auto p-4 lg:flex">
-                <Link href={to('/projects')} className="mb-6 rounded-lg px-2 pt-2">
-                    <Brand />
-                </Link>
-                <nav className="grid gap-1" aria-label={t('nav.main')}>
-                    {items.map(entry)}
-                    {user?.is_admin && entry(adminItem)}
-                </nav>
-                <div className="mt-auto pt-6">{plan}</div>
-            </aside>
+            <div className={`no-print sticky top-0 z-20 hidden h-dvh transition-[width] duration-200 lg:block ${wide ? 'w-70' : 'w-24'}`}>
+                <aside className={`deep flex h-full flex-col gap-1 overflow-x-hidden overflow-y-auto ${wide ? 'p-4' : 'p-2'}`}>
+                    <Link
+                        href={to('/projects')}
+                        className={`rounded-lg pt-2 ${wide ? 'mb-6 px-2' : 'mb-4 justify-self-center self-center'}`}
+                    >
+                        {wide ? <Brand /> : <Mark title="GeckoX Construction Estimate Pack" />}
+                    </Link>
+                    <nav id="side-menu" className="grid gap-1" aria-label={t('nav.main')}>
+                        {(user?.is_admin ? [...items, adminItem] : items).map(wide ? entry : smallEntry)}
+                    </nav>
+                    <div className="mt-auto pt-6">
+                        {wide
+                            ? plan
+                            : access && (
+                                  <a
+                                      href={plansPage}
+                                      className="flex flex-col items-center gap-1 rounded-xl border border-current/15 bg-current/5 px-1 py-2.5 text-center text-xs leading-tight font-medium hover:bg-current/10"
+                                  >
+                                      <Crown className="size-5 text-signal" aria-hidden />
+                                      {access.plan ?? t('plan.none')}
+                                  </a>
+                              )}
+                    </div>
+                </aside>
+                {/* Half on the menu and half on the page, in the middle of the edge, where nobody misses it. */}
+                <button
+                    type="button"
+                    onClick={resize}
+                    aria-expanded={wide}
+                    aria-controls="side-menu"
+                    aria-label={t(wide ? 'nav.small' : 'nav.wide')}
+                    title={t(wide ? 'nav.small' : 'nav.wide')}
+                    className="absolute top-[max(50%,24rem)] right-0 flex h-11 translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border-3 border-paper bg-signal px-2 font-semibold text-rail shadow-lg hover:brightness-95"
+                >
+                    {wide ? <ChevronsLeft className="size-6" aria-hidden /> : <ChevronsRight className="size-6" aria-hidden />}
+                </button>
+                {wide && (
+                    <p className="pointer-events-none absolute top-[max(50%,24rem)] right-8 max-w-50 -translate-y-1/2 text-right text-sm leading-snug text-[#eaf0f7]">
+                        <strong className="block text-signal">{t('nav.small')}</strong>
+                        {t('nav.small_note')}
+                    </p>
+                )}
+            </div>
 
             <div className="min-w-0 pb-24 lg:pb-0">
                 <header className="no-print deep flex items-center justify-between px-4 py-2.5 lg:hidden">
@@ -119,7 +195,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
                         <div className="sheet absolute right-0 z-30 mt-2 w-64 p-2">{account}</div>
                     </details>
                 </header>
-                <main id="content" className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                <main id="content" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                     {access && (access.state === 'read_only' || access.state === 'grace') && (
                         <Notice tone="gap" className="no-print mb-5">
                             {t(`access.${access.state}`)}{' '}
@@ -144,7 +220,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
                         aria-current={active(item.href) ? 'page' : undefined}
                         className="group flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-soft aria-[current=page]:text-ink"
                     >
-                        <span className="rounded-full px-3 py-0.5 group-aria-[current=page]:bg-lime group-aria-[current=page]:text-rail">
+                        <span className="rounded-full px-3 py-0.5 group-aria-[current=page]:bg-signal group-aria-[current=page]:text-rail">
                             <item.icon className="size-5" aria-hidden />
                         </span>
                         {t(item.label)}

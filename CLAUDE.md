@@ -16,7 +16,8 @@ An online tool of geckox.net for house owners, contractors, engineers and develo
 - Laravel 13, PHP 8.4 (web requests on the server run 8.3, so use nothing newer), Inertia 3, React 19, TypeScript, Tailwind 4. MariaDB on the server, SQLite in tests
 - The browser does all calculation. The server keeps the estimate as JSON, and checks only what it depends on
 - Autosave (`lib/save.ts`) sends the whole estimate with a revision number. An old tab gets 409. Unsaved work stays in the browser
-- Fonts, colours and components are the same as in Tender Match Engine and geckox.net
+- Fonts, shapes and the logo are those of geckox.net. The colours are of the building site (`resources/css/app.css`). Each category of work has one colour and icon everywhere, from `components/category.tsx`
+- The side menu starts small on a desktop, with its button in the middle of the edge. The owner asked for this
 - Every link goes through `to()`, because the app lives under `/estimate`
 - Every text is in `resources/js/lang/{bn,en}.ts` and `lang/{bn,en}`
 - Build with `npm run build` and commit `public/build`. No Node process on the server

@@ -74,10 +74,37 @@ test('a new customer makes an estimate, changes it and finds it saved', async ({
     await expect(page.getByRole('status').filter({ hasText: 'সেভ হয়েছে' })).toBeVisible();
     await page.reload();
     await expect(total).toHaveText(after as string);
-    for (const tab of ['মালামাল', 'দর', 'হিসাব', 'কিস্তি', 'আসল খরচ']) {
+    for (const tab of ['মালামাল', 'দর', 'মোট ও লাভ', 'কিস্তি', 'আসল খরচ']) {
         await page.getByRole('tab', { name: tab, exact: true }).click();
         expect(await fits(page), tab).toBe(true);
     }
+});
+
+test('work is shown by category, and new work goes into the one chosen', async ({ page }) => {
+    await customer(page);
+    await newHouse(page);
+    const categories = page.getByRole('group', { name: 'কাজের ক্যাটাগরি' });
+    await categories.getByRole('button', { name: /ইটের গাঁথুনি/ }).click();
+    await expect(page.getByRole('button', { name: /৫ ইঞ্চি গাঁথুনি/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /কলাম ঢালাই/ })).toHaveCount(0);
+    await categories.getByRole('button', { name: /দরজা, জানালা/ }).click();
+    await page.getByRole('button', { name: 'দরজা, জানালা ও গ্রিল: নতুন কাজ' }).click();
+    await page.getByRole('button', { name: /নিজের আইটেম/ }).click();
+    await expect(page.getByLabel('কোন ভাগে')).toHaveValue('openings');
+    expect(await fits(page)).toBe(true);
+});
+
+test('the side menu starts small and remembers being opened', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone', 'A phone has the menu at the bottom.');
+    await customer(page);
+    const toggle = page.locator('[aria-controls=side-menu]');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await page.reload();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('work done without a connection is not lost', async ({ page, context }) => {

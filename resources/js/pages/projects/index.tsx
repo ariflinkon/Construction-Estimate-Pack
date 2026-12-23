@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Copy, FileText, Plus, Trash2 } from 'lucide-react';
+import { Calculator, Copy, FileText, Plus, Tags, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { Badge } from '@/components/category';
 import { Button, ButtonAnchor, ButtonLink, Dialog, Empty, Notice, Title } from '@/components/ui';
 import { useText } from '@/lib/i18n';
 import { to } from '@/lib/path';
@@ -15,6 +16,12 @@ interface Row {
     area: number | string;
     updated_at: string;
 }
+
+const STARTS = [
+    { href: '/projects/new', key: 'new', icon: Plus, tint: 'steel' },
+    { href: '/quick', key: 'quick', icon: Calculator, tint: 'leaf' },
+    { href: '/rates', key: 'rates', icon: Tags, tint: 'earth' },
+] as const;
 
 export default function Projects({ projects }: { projects: Row[] }) {
     const { t, short, rate, date } = useText();
@@ -41,7 +48,7 @@ export default function Projects({ projects }: { projects: Row[] }) {
                         ? t('projects.used', { used: projects.length, all: access.max_projects })
                         : projects.length > 0 && t('projects.count', { n: projects.length })
                 }
-                actions={projects.length > 0 && add}
+                actions={projects.length > 0 && !access?.room && add}
             >
                 {t('nav.projects')}
             </Title>
@@ -50,6 +57,19 @@ export default function Projects({ projects }: { projects: Row[] }) {
                     {errors.name}
                 </Notice>
             )}
+            <ul className="mb-6 grid gap-3 sm:grid-cols-3">
+                {STARTS.map(({ href, key, icon, tint }) => (
+                    <li key={key}>
+                        <Link href={to(href)} className="sheet flex h-full items-center gap-3 p-4 transition-colors hover:border-brand">
+                            <Badge icon={icon} tint={tint} />
+                            <span>
+                                <span className="block font-semibold">{t(`start.${key}`)}</span>
+                                <span className="block text-sm text-soft">{t(`start.${key}_note`)}</span>
+                            </span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
             {projects.length === 0 ? (
                 <Empty title={t('projects.empty')} action={add}>
                     {t('projects.empty_note')}

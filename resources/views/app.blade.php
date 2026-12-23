@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="base-path" content="{{ rtrim(route('home', absolute: false), '/') }}">
         <meta name="asset-path" content="{{ rtrim(asset(''), '/') }}">
-        <meta name="theme-color" content="#0A211F">
+        <meta name="theme-color" content="#0D2138">
         {{-- Picks the dark theme before the first paint --}}
         <script nonce="{{ Vite::cspNonce() }}">
             if (@js($appearance ?? 'system') === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches) {

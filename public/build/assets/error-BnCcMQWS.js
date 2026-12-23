@@ -1,1 +1,0 @@
-import{d as e,f as t,g as n,i as r,p as i,t as a}from"./path-nEROJ55i.js";var o=t();function s({status:t}){let{t:s}=i(),c=[403,404,429,503].includes(t)?t:500;return(0,o.jsxs)(o.Fragment,{children:[(0,o.jsx)(n,{title:s(`error.${c}`)}),(0,o.jsx)(e,{note:s(`error.${c}_note`),children:s(`error.${c}`)}),(0,o.jsx)(r,{href:a(`/`),children:s(`error.home`)})]})}export{s as default};

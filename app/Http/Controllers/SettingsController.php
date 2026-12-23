@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MarketRate;
+use App\Modules\Site\MainSite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -53,7 +54,7 @@ class SettingsController extends Controller
     {
         abort_unless($request->user()->is_admin, 403);
 
-        return Inertia::render('admin-rates', ['market' => MarketRate::list()]);
+        return Inertia::render('admin-rates', ['market' => MarketRate::list(), 'packagePrices' => MainSite::url(config('estimate.package_prices_page'))]);
     }
 
     /** Publishes the prices that changed. Nobody's own list or saved estimate is touched. */

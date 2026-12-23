@@ -1,18 +1,23 @@
 import { Head, usePage } from '@inertiajs/react';
+import { House, Ruler, Scale } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Breakdown, Materials } from '@/components/breakdown';
 import { HOUSE, HouseForm, sensible } from '@/components/house-form';
 import { Field, NumberInput } from '@/components/inputs';
-import { ButtonAnchor, Facts, Title } from '@/components/ui';
+import { ButtonAnchor, Facts, Tabs, Title } from '@/components/ui';
 import { dimKey } from '@/components/work';
 import { DIMS, estimate, type Item, type Kind, MIXES, UNITS } from '@/lib/estimate';
 import { type Key, useText } from '@/lib/i18n';
 import { to } from '@/lib/path';
-import { blank, house, type House, type Market, startPrices } from '@/lib/templates';
+import { blank, house, type House as HouseSize, type Market, startPrices } from '@/lib/templates';
 import type { Shared } from '@/types';
 
-const TABS = ['house', 'work', 'units'] as const;
-type Tab = (typeof TABS)[number];
+const TABS = [
+    ['house', House],
+    ['work', Ruler],
+    ['units', Scale],
+] as const;
+type Tab = (typeof TABS)[number][0];
 
 /** Free calculators for everyone. Nothing here is saved. */
 export default function Quick({ market }: { market: Market }) {
@@ -20,29 +25,19 @@ export default function Quick({ market }: { market: Market }) {
     const [tab, setTab] = useState<Tab>(() => {
         const asked = window.location.hash.slice(1) as Tab;
 
-        return TABS.includes(asked) ? asked : 'house';
+        return TABS.some(([key]) => key === asked) ? asked : 'house';
     });
 
     return (
         <>
             <Head title={t('quick.title')} />
             <Title note={t('quick.note')}>{t('quick.title')}</Title>
-            <div role="tablist" aria-label={t('quick.title')} className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
-                {TABS.map((key) => (
-                    <button
-                        key={key}
-                        id={`tab-${key}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={tab === key}
-                        aria-controls="tab-panel"
-                        onClick={() => setTab(key)}
-                        className="min-h-11 shrink-0 border-b-3 border-transparent px-3 font-medium text-soft hover:text-ink aria-selected:border-teal aria-selected:text-ink"
-                    >
-                        {t(`quick.${key}`)}
-                    </button>
-                ))}
-            </div>
+            <Tabs
+                label={t('quick.title')}
+                value={tab}
+                onChange={setTab}
+                groups={[{ tabs: TABS.map(([key, icon]) => ({ key, icon, label: t(`quick.${key}`) })) }]}
+            />
             <div role="tabpanel" id="tab-panel" aria-labelledby={`tab-${tab}`}>
                 {tab === 'house' ? <HouseCost market={market} /> : tab === 'work' ? <OneWork market={market} /> : <Units />}
             </div>
@@ -55,7 +50,7 @@ const words = (key: string): string => key;
 function HouseCost({ market }: { market: Market }) {
     const { t, money, rate } = useText();
     const { user } = usePage<Shared>().props;
-    const [size, setSize] = useState<House>(HOUSE);
+    const [size, setSize] = useState<HouseSize>(HOUSE);
     const { data, result } = useMemo(() => {
         const made = house(words, startPrices(market, null), sensible(size));
 

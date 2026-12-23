@@ -14,7 +14,7 @@ export function Letterhead({
 
     return (
         <header className="mb-6">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-teal pb-4">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-brand pb-4">
                 <div className="flex min-w-0 items-center gap-4">
                     {company.logo && <img src={company.logo} alt="" className="max-h-16 max-w-40 object-contain" />}
                     <div>
@@ -114,7 +114,7 @@ export function QuoteView({ quote, blank = false }: { quote: Quote; blank?: bool
                                         <td className={`${cell} text-right whitespace-nowrap`}>{money(Number(value))}</td>
                                     </tr>
                                 ))}
-                            <tr className="border-t-2 border-teal text-lg font-bold">
+                            <tr className="border-t-2 border-brand text-lg font-bold">
                                 <td className={`${cell} text-right`} colSpan={2}>
                                     {t('total.total')}
                                 </td>

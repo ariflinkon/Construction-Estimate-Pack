@@ -1,10 +1,26 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Check, CloudOff, Download, FileText, Link2, LoaderCircle, Plus, Trash2 } from 'lucide-react';
+import {
+    CalendarClock,
+    ChartPie,
+    Check,
+    CloudOff,
+    Download,
+    FileText,
+    Link2,
+    LoaderCircle,
+    Plus,
+    Ruler,
+    ShoppingCart,
+    Tags,
+    Trash2,
+    Wallet,
+} from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { Breakdown, Materials } from '@/components/breakdown';
+import { CategoryBadge, CostBar } from '@/components/category';
 import { Field, NumberInput } from '@/components/inputs';
 import { RateList, today } from '@/components/rate-list';
-import { Button, Dialog, Facts, Notice, Section } from '@/components/ui';
+import { Button, Dialog, Facts, Notice, Section, Tabs } from '@/components/ui';
 import { Work } from '@/components/work';
 import {
     age,
@@ -41,8 +57,27 @@ interface Saved {
     area: number;
     data: EstimateData;
 }
-const TABS = ['work', 'materials', 'rates', 'summary', 'payments', 'spent'] as const;
-type Tab = (typeof TABS)[number];
+/** In the order people work: count, set the price, then follow the money while building. */
+const GROUPS = [
+    {
+        key: 'count',
+        tabs: [
+            ['work', Ruler],
+            ['rates', Tags],
+            ['materials', ShoppingCart],
+        ],
+    },
+    { key: 'price', tabs: [['summary', ChartPie]] },
+    {
+        key: 'build',
+        tabs: [
+            ['payments', CalendarClock],
+            ['spent', Wallet],
+        ],
+    },
+] as const;
+type Tab = (typeof GROUPS)[number]['tabs'][number][0];
+const TABS: Tab[] = GROUPS.flatMap((group) => group.tabs.map(([key]) => key));
 type Change = (change: Partial<EstimateData>) => void;
 
 export default function ShowProject({
@@ -189,24 +224,20 @@ export default function ShowProject({
                         <dd className="font-semibold">{money(result.subtotal - result.direct)}</dd>
                     </div>
                 </dl>
+                <span className="w-full">
+                    <CostBar result={result} />
+                </span>
             </div>
 
-            <div role="tablist" aria-label={t('show.tabs')} className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
-                {TABS.map((key) => (
-                    <button
-                        key={key}
-                        id={`tab-${key}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={tab === key}
-                        aria-controls="tab-panel"
-                        onClick={() => setTab(key)}
-                        className="min-h-11 shrink-0 border-b-3 border-transparent px-3 font-medium text-soft hover:text-ink aria-selected:border-teal aria-selected:text-ink"
-                    >
-                        {t(`tab.${key}`)}
-                    </button>
-                ))}
-            </div>
+            <Tabs
+                label={t('show.tabs')}
+                value={tab}
+                onChange={setTab}
+                groups={GROUPS.map((group) => ({
+                    label: t(`tab_group.${group.key}`),
+                    tabs: group.tabs.map(([key, icon]) => ({ key, icon, label: t(`tab.${key}`) })),
+                }))}
+            />
             <div role="tabpanel" id="tab-panel" aria-labelledby={`tab-${tab}`}>
                 {tab === 'work' && <Work data={data} result={result} writable={writable} onItems={(items) => change({ items })} />}
                 {tab === 'materials' && (
@@ -355,7 +386,7 @@ function Links({
                                 {t(copied === share.id ? 'link.copied' : 'link.copy')}
                             </Button>
                             <a
-                                className="inline-flex min-h-11 items-center px-3 font-semibold text-teal"
+                                className="inline-flex min-h-11 items-center px-3 font-semibold text-brand"
                                 href={`https://wa.me/?text=${encodeURIComponent(share.url)}`}
                                 target="_blank"
                                 rel="noreferrer"
@@ -447,7 +478,7 @@ function Summary({
                                 step={1}
                                 value={what[key] ?? 0}
                                 onChange={(event) => setWhat({ ...what, [key]: Number(event.target.value) })}
-                                className="h-11 w-full accent-teal"
+                                className="h-11 w-full accent-brand"
                             />
                         </label>
                     ))}
@@ -631,10 +662,13 @@ function Spent({ data, result, change }: { data: EstimateData; result: Result; c
             <ul className="sheet divide-y divide-line">
                 {result.sections.map((section) => (
                     <li key={section.key} className="grid items-center gap-x-4 gap-y-2 p-4 sm:grid-cols-[1fr_12rem_12rem]">
-                        <span>
-                            <span className="block font-medium">{label('section', section.key)}</span>
-                            <span className="text-sm text-soft">
-                                {t('spent.planned')} {money(section.direct)}
+                        <span className="flex items-center gap-3">
+                            <CategoryBadge section={section.key} />
+                            <span>
+                                <span className="block font-medium">{label('section', section.key)}</span>
+                                <span className="text-sm text-soft">
+                                    {t('spent.planned')} {money(section.direct)}
+                                </span>
                             </span>
                         </span>
                         <NumberInput

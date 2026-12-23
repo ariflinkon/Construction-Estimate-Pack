@@ -1,3 +1,4 @@
+import { CATEGORY, CategoryBadge } from '@/components/category';
 import type { Result } from '@/lib/estimate';
 import { useText } from '@/lib/i18n';
 
@@ -9,16 +10,19 @@ export function Breakdown({ result }: { result: Result }) {
     return (
         <ul className="grid gap-3">
             {result.sections.map((section) => (
-                <li key={section.key}>
-                    <span className="flex justify-between gap-3">
-                        <span>{label('section', section.key)}</span>
+                <li key={section.key} data-tint={CATEGORY[section.key].tint}>
+                    <span className="flex items-center justify-between gap-3">
+                        <span className="flex min-w-0 items-center gap-2.5">
+                            <CategoryBadge section={section.key} small />
+                            {label('section', section.key)}
+                        </span>
                         <span className="shrink-0 font-medium">
                             {short(section.amount)}{' '}
                             <span className="text-soft">{num(Math.round((100 * section.amount) / Math.max(1, result.subtotal)))}%</span>
                         </span>
                     </span>
-                    <span className="mt-1 block h-2 rounded-full bg-sunk" aria-hidden>
-                        <span className="block h-2 rounded-full bg-gecko" style={{ width: `${(100 * section.amount) / most}%` }} />
+                    <span className="mt-1.5 block h-2 rounded-full bg-sunk" aria-hidden>
+                        <span className="block h-2 rounded-full bg-tint" style={{ width: `${(100 * section.amount) / most}%` }} />
                     </span>
                 </li>
             ))}

@@ -46,7 +46,7 @@ export default function Report({ project }: { project: Project }) {
                             href={to(`/projects/${project.id}/report?type=${key}`)}
                             replace
                             aria-current={key === type ? 'page' : undefined}
-                            className="inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 font-medium hover:bg-sunk aria-[current=page]:bg-lime aria-[current=page]:text-rail"
+                            className="inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 font-medium hover:bg-sunk aria-[current=page]:bg-signal aria-[current=page]:text-rail"
                         >
                             {t(`report.${key}`)}
                         </Link>

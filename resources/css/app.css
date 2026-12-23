@@ -7,53 +7,108 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Colours are set once per theme and named by what they mean. */
+/*
+ * Colours are set once per theme and named by what they mean. The fonts and shapes are those of geckox.net. The colours are of
+ * the building site: blueprint blue, and the yellow of a helmet for what should catch the eye.
+ */
 :root {
-    --paper: #f4f7f1;
+    --paper: #f3f5f8;
     --sheet: #ffffff;
-    --sunk: #edf2e9;
-    --ink: #0b0d0c;
-    --soft: #55605b;
-    --line: #e1e7de;
-    --edge: #83928a;
-    --teal: #2a4e45;
-    --on-teal: #ffffff;
-    --gecko: #3f8f6c;
-    --lime: #d8ff85;
+    --sunk: #e9eef4;
+    --ink: #101828;
+    --soft: #505d70;
+    --line: #dce3eb;
+    --edge: #7d8a9b;
+    --brand: #1b4f8a;
+    --on-brand: #ffffff;
+    --signal: #ffb703;
     --good: #14683f;
-    --gap: #a34a05;
+    --gap: #9a4504;
     --gap-wash: #fdf1e3;
     --stop: #b42318;
     --stop-wash: #fdecea;
     --good-wash: #e4f4e3;
-    --note-wash: #eaf1ea;
-    --rail: #0a211f;
-    --lift: 0 1px 2px rgb(10 33 31 / 0.04), 0 10px 28px -18px rgb(10 33 31 / 0.22);
+    --note-wash: #e6eef8;
+    --rail: #0d2138;
+    --lift: 0 1px 2px rgb(13 33 56 / 0.04), 0 10px 28px -18px rgb(13 33 56 / 0.24);
     color-scheme: light;
 }
 
 .dark {
-    --paper: #081715;
-    --sheet: #0e2421;
-    --sunk: #16312d;
-    --ink: #edf3ea;
-    --soft: #a9bab2;
-    --line: #213f3a;
-    --edge: #6f8880;
-    --teal: #b9e36a;
-    --on-teal: #0a211f;
-    --gecko: #57b98c;
-    --lime: #d8ff85;
+    --paper: #0b1522;
+    --sheet: #121f30;
+    --sunk: #1b2b40;
+    --ink: #eaf0f7;
+    --soft: #a7b4c5;
+    --line: #263a52;
+    --edge: #6c7f96;
+    --brand: #8cc0ff;
+    --on-brand: #0d2138;
+    --signal: #ffb703;
     --good: #84dba6;
     --gap: #f0a657;
     --gap-wash: #382711;
     --stop: #f7968c;
     --stop-wash: #3c1a17;
     --good-wash: #123527;
-    --note-wash: #15332e;
-    --rail: #05110f;
+    --note-wash: #1a2f49;
+    --rail: #07101b;
     --lift: none;
     color-scheme: dark;
+}
+
+/* One colour for each category of work, the same on every screen. Set data-tint, then use bg-tint, text-tint and bg-tint-wash. */
+[data-tint='earth'] {
+    --tint: #87571f;
+}
+[data-tint='steel'] {
+    --tint: #1f5fa8;
+}
+[data-tint='brick'] {
+    --tint: #b23a26;
+}
+[data-tint='violet'] {
+    --tint: #7a3fa0;
+}
+[data-tint='leaf'] {
+    --tint: #0b6e63;
+}
+[data-tint='rose'] {
+    --tint: #ad246c;
+}
+[data-tint='slate'] {
+    --tint: #566173;
+}
+.dark [data-tint='earth'],
+.deep [data-tint='earth'] {
+    --tint: #dba76a;
+}
+.dark [data-tint='steel'],
+.deep [data-tint='steel'] {
+    --tint: #82b6f2;
+}
+.dark [data-tint='brick'],
+.deep [data-tint='brick'] {
+    --tint: #f39482;
+}
+.dark [data-tint='violet'],
+.deep [data-tint='violet'] {
+    --tint: #cba0ea;
+}
+.dark [data-tint='leaf'],
+.deep [data-tint='leaf'] {
+    --tint: #62cdbd;
+}
+.dark [data-tint='rose'],
+.deep [data-tint='rose'] {
+    --tint: #f093bf;
+}
+.dark [data-tint='slate'],
+.deep [data-tint='slate'] {
+    --tint: #a9b5c4;
+}
+[data-tint] {
+    --tint-wash: color-mix(in srgb, var(--tint) 11%, var(--sheet));
 }
 
 @theme inline {
@@ -66,10 +121,9 @@
     --color-soft: var(--soft);
     --color-line: var(--line);
     --color-edge: var(--edge);
-    --color-teal: var(--teal);
-    --color-on-teal: var(--on-teal);
-    --color-gecko: var(--gecko);
-    --color-lime: var(--lime);
+    --color-brand: var(--brand);
+    --color-on-brand: var(--on-brand);
+    --color-signal: var(--signal);
     --color-good: var(--good);
     --color-gap: var(--gap);
     --color-gap-wash: var(--gap-wash);
@@ -78,6 +132,8 @@
     --color-good-wash: var(--good-wash);
     --color-note-wash: var(--note-wash);
     --color-rail: var(--rail);
+    --color-tint: var(--tint);
+    --color-tint-wash: var(--tint-wash);
 }
 
 @layer base {
@@ -101,7 +157,7 @@
     }
 
     :focus-visible {
-        outline: 3px solid var(--teal);
+        outline: 3px solid var(--brand);
         outline-offset: 2px;
         border-radius: 3px;
     }
@@ -132,15 +188,15 @@
     }
 
     .link {
-        @apply font-medium text-teal underline decoration-1 underline-offset-4 hover:decoration-2;
+        @apply font-medium text-brand underline decoration-1 underline-offset-4 hover:decoration-2;
     }
 
     /* The dark panels: the side menu and the greeting */
     .deep {
         background:
-            radial-gradient(60rem 30rem at 110% -20%, rgb(216 255 133 / 0.13), transparent 60%),
-            radial-gradient(40rem 24rem at -10% 120%, rgb(63 143 108 / 0.28), transparent 60%), var(--rail);
-        color: #edf3ea;
+            radial-gradient(60rem 30rem at 110% -20%, rgb(255 183 3 / 0.14), transparent 60%),
+            radial-gradient(40rem 24rem at -10% 120%, rgb(45 112 184 / 0.35), transparent 60%), var(--rail);
+        color: #eaf0f7;
     }
 
     /* The missing part of a gap bar */

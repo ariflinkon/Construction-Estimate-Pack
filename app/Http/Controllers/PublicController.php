@@ -50,7 +50,7 @@ class PublicController extends Controller
     {
         return response()->json([
             'name' => 'GeckoX Construction Estimate Pack', 'short_name' => 'Estimate Pack', 'lang' => 'bn', 'start_url' => route('projects.index'), 'scope' => route('home'), 'display' => 'standalone',
-            'background_color' => '#F7F9F2', 'theme_color' => '#0A211F', 'icons' => [['src' => asset('icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png'], ['src' => asset('icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png']],
+            'background_color' => '#F3F5F8', 'theme_color' => '#0D2138', 'icons' => [['src' => asset('icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png'], ['src' => asset('icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png']],
         ], 200, ['Content-Type' => 'application/manifest+json'], JSON_UNESCAPED_SLASHES);
     }
 

@@ -1,3 +1,5 @@
+import { HardHat, Package } from 'lucide-react';
+import { Badge } from '@/components/category';
 import { NumberInput } from '@/components/inputs';
 import { Tag } from '@/components/ui';
 import { age, OLD_DAYS, PRICES, type Prices } from '@/lib/estimate';
@@ -5,6 +7,9 @@ import { useText } from '@/lib/i18n';
 import type { Market } from '@/lib/templates';
 
 export const today = (): string => new Date(Date.now() + 6 * 3_600_000).toISOString().slice(0, 10);
+
+export const GroupBadge = ({ group }: { group: string }) =>
+    group === 'labour' ? <Badge icon={HardHat} tint="earth" /> : <Badge icon={Package} tint="steel" />;
 
 /** Every price with its source, its age and how far it is from the market. */
 export function RateList({ rates, market, onChange }: { rates: Prices; market: Market; onChange: (rates: Prices) => void }) {
@@ -14,7 +19,10 @@ export function RateList({ rates, market, onChange }: { rates: Prices; market: M
         <>
             {[...new Set(PRICES.map((info) => info.group))].map((group) => (
                 <section key={group} className="mb-6">
-                    <h3 className="mb-2 text-lg">{label('rate_group', group)}</h3>
+                    <h3 className="mb-2 flex items-center gap-3 text-lg">
+                        <GroupBadge group={group} />
+                        {label('rate_group', group)}
+                    </h3>
                     <ul className="sheet divide-y divide-line">
                         {PRICES.filter((info) => info.group === group).map((info) => {
                             const price = rates[info.key];

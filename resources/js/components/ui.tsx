@@ -1,12 +1,12 @@
 import { Link } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { type LucideIcon, X } from 'lucide-react';
 import { type ButtonHTMLAttributes, type ComponentProps, type ReactNode, useEffect, useId, useRef } from 'react';
 import { useText } from '@/lib/i18n';
 
 const looks = {
-    main: 'bg-teal text-on-teal hover:brightness-110',
+    main: 'bg-brand text-on-brand hover:brightness-110',
     plain: 'border border-edge bg-sheet text-ink hover:bg-sunk',
-    quiet: 'text-teal hover:bg-sunk',
+    quiet: 'text-brand hover:bg-sunk',
     danger: 'border border-stop text-stop hover:bg-stop-wash',
 };
 const button = (look: keyof typeof looks, className = '') =>
@@ -64,6 +64,58 @@ export function Section({
             {note && <p className="-mt-1 mb-3 max-w-2xl text-soft">{note}</p>}
             {children}
         </section>
+    );
+}
+
+/** Groups of tabs, each group with a word on what it is for. */
+export function Tabs<Key extends string>({
+    label,
+    groups,
+    value,
+    onChange,
+}: {
+    label: string;
+    groups: { label?: string; tabs: { key: Key; label: string; icon: LucideIcon }[] }[];
+    value: Key;
+    onChange: (key: Key) => void;
+}) {
+    return (
+        <div
+            role="tablist"
+            aria-label={label}
+            className="no-print sheet mb-6 flex w-full gap-1 overflow-x-auto p-1.5 lg:w-fit lg:max-w-full"
+        >
+            {groups.map((group, index) => (
+                <div
+                    key={index}
+                    role="presentation"
+                    className="flex shrink-0 flex-col justify-end not-first:border-l not-first:border-line not-first:pl-1"
+                >
+                    {group.label && (
+                        <span aria-hidden className="px-3 pt-0.5 text-xs font-medium text-soft">
+                            {group.label}
+                        </span>
+                    )}
+                    <span role="presentation" className="flex gap-1">
+                        {group.tabs.map(({ key, label: name, icon: Icon }) => (
+                            <button
+                                key={key}
+                                id={`tab-${key}`}
+                                type="button"
+                                role="tab"
+                                aria-selected={value === key}
+                                aria-controls="tab-panel"
+                                onClick={() => onChange(key)}
+                                className="flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium whitespace-nowrap transition-colors hover:bg-sunk aria-selected:bg-brand aria-selected:text-on-brand"
+                            >
+                                <Icon className="size-4.5 shrink-0" aria-hidden />
+                                {name}
+                            </button>
+                        ))}
+                    </span>
+                </div>
+            ))}
+        </div>
     );
 }
 

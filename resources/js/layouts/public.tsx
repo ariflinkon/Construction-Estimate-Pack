@@ -24,7 +24,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     </span>
                     <a
                         href={to(user ? '/projects' : '/login')}
-                        className="inline-flex min-h-11 items-center rounded-xl bg-lime px-4 font-semibold text-rail hover:brightness-95"
+                        className="inline-flex min-h-11 items-center rounded-xl bg-signal px-4 font-semibold text-rail hover:brightness-95"
                     >
                         {t(user ? 'nav.projects' : 'quick.sign_in')}
                     </a>

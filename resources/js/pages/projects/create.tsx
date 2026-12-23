@@ -2,6 +2,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { Brush, Building2, FilePlus2, Fence, Layers } from 'lucide-react';
 import { type FormEvent, useMemo, useState } from 'react';
 import { Breakdown } from '@/components/breakdown';
+import { Badge } from '@/components/category';
 import { HOUSE, HouseForm, sensible } from '@/components/house-form';
 import { Field } from '@/components/inputs';
 import { Button, ButtonAnchor, Notice, Title } from '@/components/ui';
@@ -12,11 +13,11 @@ import { blank, boundary, type House, house, type Market, renovation, roof, star
 import type { Shared } from '@/types';
 
 const KINDS = [
-    ['house', Building2],
-    ['roof', Layers],
-    ['boundary', Fence],
-    ['renovation', Brush],
-    ['blank', FilePlus2],
+    ['house', Building2, 'steel'],
+    ['roof', Layers, 'earth'],
+    ['boundary', Fence, 'brick'],
+    ['renovation', Brush, 'violet'],
+    ['blank', FilePlus2, 'slate'],
 ] as const;
 type Kind = (typeof KINDS)[number][0];
 
@@ -88,10 +89,10 @@ export default function CreateProject({ market, own }: { market: Market; own: Pr
                     <fieldset>
                         <legend className="mb-3 font-display text-xl font-semibold">{t('create.what')}</legend>
                         <div className="grid gap-3 sm:grid-cols-2">
-                            {KINDS.map(([key, Icon]) => (
+                            {KINDS.map(([key, icon, tint]) => (
                                 <label
                                     key={key}
-                                    className="sheet flex cursor-pointer items-start gap-3 p-4 has-checked:border-teal has-checked:ring-2 has-checked:ring-teal has-focus-visible:outline-3"
+                                    className="sheet flex cursor-pointer items-start gap-3 p-4 has-checked:border-brand has-checked:ring-2 has-checked:ring-brand has-focus-visible:outline-3"
                                 >
                                     <input
                                         type="radio"
@@ -100,7 +101,7 @@ export default function CreateProject({ market, own }: { market: Market; own: Pr
                                         checked={kind === key}
                                         onChange={() => setKind(key)}
                                     />
-                                    <Icon className="mt-0.5 size-6 shrink-0 text-gecko" aria-hidden />
+                                    <Badge icon={icon} tint={tint} />
                                     <span>
                                         <span className="block font-semibold">{t(`template.${key}`)}</span>
                                         <span className="block text-sm text-soft">{t(`template.${key}_note`)}</span>
