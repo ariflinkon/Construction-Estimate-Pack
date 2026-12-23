@@ -33,6 +33,10 @@ No cron entry is needed.
 
 `git pull --ff-only`, `sh deploy/install.sh`, `sh deploy/check.sh`. The build is in the repository.
 
+## The guide video
+
+"ভিডিও গাইড" on the first page plays `/videos/estimate-guide.mp4` of geckox.net. The file is in the Business Hub, `public/videos`.
+
 ## Backups
 
 The app makes none of its own. Include its database in the hosting backup.

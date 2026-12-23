@@ -155,7 +155,19 @@ export function Empty({ title, children, action }: { title: string; children?: R
     );
 }
 
-export function Dialog({ title, open, onClose, children }: { title: string; open: boolean; onClose: () => void; children: ReactNode }) {
+export function Dialog({
+    title,
+    open,
+    onClose,
+    wide = false,
+    children,
+}: {
+    title: string;
+    open: boolean;
+    onClose: () => void;
+    wide?: boolean;
+    children: ReactNode;
+}) {
     const ref = useRef<HTMLDialogElement>(null);
     const id = useId();
     const { t } = useText();
@@ -172,7 +184,7 @@ export function Dialog({ title, open, onClose, children }: { title: string; open
             ref={ref}
             onClose={onClose}
             aria-labelledby={id}
-            className="sheet m-auto w-[min(36rem,calc(100vw-2rem))] text-ink backdrop:bg-black/55"
+            className={`sheet m-auto text-ink backdrop:bg-black/55 ${wide ? 'w-[min(64rem,calc(100vw-2rem))]' : 'w-[min(36rem,calc(100vw-2rem))]'}`}
         >
             {open && (
                 <div className="p-5 sm:p-6">

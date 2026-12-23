@@ -1,5 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Calculator, Copy, FileText, Plus, Tags, Trash2 } from 'lucide-react';
+import { Calculator, CirclePlay, Copy, FileText, Plus, Tags, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/category';
 import { Button, ButtonAnchor, ButtonLink, Dialog, Empty, Notice, Title } from '@/components/ui';
@@ -25,8 +25,9 @@ const STARTS = [
 
 export default function Projects({ projects }: { projects: Row[] }) {
     const { t, short, rate, date } = useText();
-    const { access, plansPage, errors } = usePage<Shared & { errors: Record<string, string> }>().props;
+    const { access, plansPage, site, errors } = usePage<Shared & { errors: Record<string, string> }>().props;
     const [search, setSearch] = useState('');
+    const [guide, setGuide] = useState(false);
     const [gone, setGone] = useState<Row | null>(null);
     const words = search.trim().toLowerCase();
     const found = projects.filter((row) => `${row.name} ${row.client ?? ''} ${row.place ?? ''}`.toLowerCase().includes(words));
@@ -57,7 +58,7 @@ export default function Projects({ projects }: { projects: Row[] }) {
                     {errors.name}
                 </Notice>
             )}
-            <ul className="mb-6 grid gap-3 sm:grid-cols-3">
+            <ul className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {STARTS.map(({ href, key, icon, tint }) => (
                     <li key={key}>
                         <Link href={to(href)} className="sheet flex h-full items-center gap-3 p-4 transition-colors hover:border-brand">
@@ -69,6 +70,19 @@ export default function Projects({ projects }: { projects: Row[] }) {
                         </Link>
                     </li>
                 ))}
+                <li>
+                    <button
+                        type="button"
+                        onClick={() => setGuide(true)}
+                        className="sheet flex h-full w-full items-center gap-3 p-4 text-left transition-colors hover:border-brand"
+                    >
+                        <Badge icon={CirclePlay} tint="brick" />
+                        <span>
+                            <span className="block font-semibold">{t('start.guide')}</span>
+                            <span className="block text-sm text-soft">{t('start.guide_note')}</span>
+                        </span>
+                    </button>
+                </li>
             </ul>
             {projects.length === 0 ? (
                 <Empty title={t('projects.empty')} action={add}>
@@ -133,6 +147,20 @@ export default function Projects({ projects }: { projects: Row[] }) {
                     {found.length === 0 && <p className="text-soft">{t('projects.not_found')}</p>}
                 </>
             )}
+            <Dialog title={t('start.guide')} open={guide} onClose={() => setGuide(false)} wide>
+                {/* The file belongs to geckox.net, where the product page shows it too. */}
+                <video
+                    controls
+                    autoPlay
+                    playsInline
+                    width={1920}
+                    height={1080}
+                    className="h-auto w-full rounded-xl"
+                    aria-label={t('start.guide')}
+                    poster={`${site}/videos/estimate-guide.jpg`}
+                    src={`${site}/videos/estimate-guide.mp4`}
+                />
+            </Dialog>
             <Dialog title={t('projects.delete')} open={gone !== null} onClose={() => setGone(null)}>
                 <p className="mb-5">{t('projects.delete_note', { name: gone?.name ?? '' })}</p>
                 <span className="flex flex-wrap gap-3">

@@ -1,0 +1,1 @@
+import{_ as e,f as t,i as n,m as r,p as i,t as a}from"./path-DerrCvFp.js";var o=i();function s({status:i}){let{t:s}=r(),c=[403,404,429,503].includes(i)?i:500;return(0,o.jsxs)(o.Fragment,{children:[(0,o.jsx)(e,{title:s(`error.${c}`)}),(0,o.jsx)(t,{note:s(`error.${c}_note`),children:s(`error.${c}`)}),(0,o.jsx)(n,{href:a(`/`),children:s(`error.home`)})]})}export{s as default};

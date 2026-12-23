@@ -226,6 +226,8 @@ const bn = {
     'start.quick_note': 'একটি কাজের হিসাব বা মাপ বদল',
     'start.rates': 'আমার দর',
     'start.rates_note': 'রড, সিমেন্ট ও লেবারের দর',
+    'start.guide': 'ভিডিও গাইড',
+    'start.guide_note': 'আড়াই মিনিটে পুরো ব্যবহার',
     'create.note': 'কী বানাবেন বেছে নিন। হিসাব পাশেই দেখা যাবে।',
     'create.what': 'কী বানাবেন?',
     'create.size': 'মাপ দিন',

@@ -228,6 +228,8 @@ const en: Record<keyof typeof bn, string> = {
     'start.quick_note': 'One piece of work, or units',
     'start.rates': 'My prices',
     'start.rates_note': 'Rod, cement and labour',
+    'start.guide': 'Video guide',
+    'start.guide_note': 'How to use it, in Bangla',
     'create.note': 'Choose what you are building. The estimate shows as you type.',
     'create.what': 'What are you building?',
     'create.size': 'Give the size',
