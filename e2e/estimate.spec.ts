@@ -144,7 +144,7 @@ test('an ended package shows everything and changes nothing', async ({ page }) =
     await expect(page.getByRole('button', { name: 'কাজ যোগ করুন' })).toHaveCount(0);
 });
 
-test('prices, settings and publishing', async ({ page }) => {
+test('prices, settings and publishing', async ({ page }, info) => {
     await customer(page, {}, { admin: true });
     await page.goto('rates');
     await page.getByLabel(/^সিমেন্ট/).fill('৬০০');
@@ -155,7 +155,8 @@ test('prices, settings and publishing', async ({ page }) => {
     await page.getByRole('button', { name: 'সেভ করুন' }).click();
     await expect(page.getByText('সেভ হয়েছে।')).toBeVisible();
     await page.goto('admin/rates');
-    await page.getByLabel('দর', { exact: true }).nth(1).fill('৯২');
+    // Phone and desktop share one database, and typing the price that is there already changes nothing.
+    await page.getByLabel('দর', { exact: true }).nth(1).fill(info.project.name === 'phone' ? '৯২' : '৯৩');
     await page.getByRole('button', { name: '১টি দর প্রকাশ করুন' }).click();
     await expect(page.getByText('নতুন বাজারদর প্রকাশ হয়েছে।')).toBeVisible();
     expect(await fits(page)).toBe(true);
