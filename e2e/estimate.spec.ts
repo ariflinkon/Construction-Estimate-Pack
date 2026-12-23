@@ -156,7 +156,10 @@ test('prices, settings and publishing', async ({ page }, info) => {
     await expect(page.getByText('সেভ হয়েছে।')).toBeVisible();
     await page.goto('admin/rates');
     // Phone and desktop share one database, and typing the price that is there already changes nothing.
-    await page.getByLabel('দর', { exact: true }).nth(1).fill(info.project.name === 'phone' ? '৯২' : '৯৩');
+    await page
+        .getByLabel('দর', { exact: true })
+        .nth(1)
+        .fill(info.project.name === 'phone' ? '৯২' : '৯৩');
     await page.getByRole('button', { name: '১টি দর প্রকাশ করুন' }).click();
     await expect(page.getByText('নতুন বাজারদর প্রকাশ হয়েছে।')).toBeVisible();
     expect(await fits(page)).toBe(true);
