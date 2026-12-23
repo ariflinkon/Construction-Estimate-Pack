@@ -19,7 +19,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'locale' => fn () => app()->getLocale(),
             'digits' => $user?->digits ?? $request->session()->get('digits', app()->getLocale()),
-            'site' => MainSite::url(),
+            'site' => rtrim(MainSite::url(), '/'),
             'productPage' => MainSite::url(config('estimate.product_page')),
             'plansPage' => MainSite::url(MainSite::tool('plans')),
             'supportEmail' => config('estimate.support_email'),

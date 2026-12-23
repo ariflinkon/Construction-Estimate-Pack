@@ -146,6 +146,16 @@ test('the quotation hides costs, and a client opens it by link', async ({ page, 
     await client.close();
 });
 
+test('the guide video opens from the first page', async ({ page }) => {
+    await customer(page);
+    await page.getByRole('button', { name: /ভিডিও গাইড/ }).click();
+    const video = page.getByRole('dialog').locator('video');
+    await expect(video).toHaveAttribute('src', /\/videos\/estimate-guide\.mp4$/);
+    expect(await fits(page)).toBe(true);
+    await page.getByRole('button', { name: 'বন্ধ করুন' }).click();
+    await expect(video).toHaveCount(0);
+});
+
 test('Excel files come down', async ({ page }) => {
     await customer(page);
     await newHouse(page);
