@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MarketRate;
 use App\Models\Share;
 use App\Modules\Site\MainSite;
+use App\Support\Brand;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,9 +49,9 @@ class PublicController extends Controller
 
     public function manifest(): JsonResponse
     {
-        return response()->json([
-            'name' => 'GeckoX Construction Estimate Pack', 'short_name' => 'Estimate Pack', 'lang' => 'bn', 'start_url' => route('projects.index'), 'scope' => route('home'), 'display' => 'standalone',
-            'background_color' => '#F3F5F8', 'theme_color' => '#0D2138', 'icons' => [['src' => asset('icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png'], ['src' => asset('icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png']],
+        return response()->json(Brand::manifest() + [
+            'lang' => 'bn', 'start_url' => route('projects.index'), 'scope' => route('home'), 'display' => 'standalone',
+            'icons' => [['src' => asset('icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png'], ['src' => asset('icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png']],
         ], 200, ['Content-Type' => 'application/manifest+json'], JSON_UNESCAPED_SLASHES);
     }
 

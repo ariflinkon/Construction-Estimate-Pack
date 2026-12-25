@@ -1,5 +1,7 @@
+import { usePage } from '@inertiajs/react';
 import type { Quote } from '@/lib/estimate';
 import { useText } from '@/lib/i18n';
+import type { Shared } from '@/types';
 
 /** The top of every printed page set: who made it, for whom and when. */
 export function Letterhead({
@@ -38,6 +40,7 @@ export function Letterhead({
 /** What the client sees. `blank` leaves the prices empty, for others to fill in. */
 export function QuoteView({ quote, blank = false }: { quote: Quote; blank?: boolean }) {
     const { t, label, amount, rate, money, date } = useText();
+    const { brand } = usePage<Shared>().props;
     let number = 0;
     const cell = 'px-2 py-1.5 align-top sm:px-3';
     // On a phone these stand under the name of the work, so the amount stays in sight.
@@ -152,7 +155,7 @@ export function QuoteView({ quote, blank = false }: { quote: Quote; blank?: bool
                 <p className="w-56 border-t border-ink pt-1 text-center text-sm">{t('report.sign_client')}</p>
                 <p className="w-56 border-t border-ink pt-1 text-center text-sm">{quote.company.name}</p>
             </div>
-            {quote.mark && <p className="mt-8 text-center text-sm text-soft">{t('report.mark')}</p>}
+            {quote.mark && <p className="mt-8 text-center text-sm text-soft">{t('report.mark', { name: brand.name })}</p>}
         </>
     );
 }

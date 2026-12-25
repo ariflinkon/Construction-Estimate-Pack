@@ -7,9 +7,11 @@ import PublicLayout from '@/layouts/public';
 const BARE = ['projects/report', 'shared'];
 const PLAIN = ['error', 'sign-in-problem'];
 
+const appTitle = document.querySelector<HTMLMetaElement>('meta[name="app-title"]')?.content ?? '';
+
 void createInertiaApp({
-    title: (title) => (title ? `${title} · Construction Estimate Pack` : 'Construction Estimate Pack'),
+    title: (title) => (title ? `${title} · ${appTitle}` : appTitle),
     layout: (name) => (BARE.includes(name) ? null : PLAIN.includes(name) ? PlainLayout : name === 'quick' ? PublicLayout : AppLayout),
     strictMode: true,
-    progress: { color: '#3F8F6C' },
+    progress: { color: 'var(--brand)' },
 });
