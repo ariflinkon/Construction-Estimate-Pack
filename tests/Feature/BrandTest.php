@@ -39,7 +39,8 @@ it('shows a new look everywhere at once, and the one before again', function () 
     expect($saved['pictures']['mail'])->toBe($saved['pictures']['light'])->and($saved['pictures']['icon'])->toEndWith('.svg');
     $this->get(parse_url($saved['pictures']['app'], PHP_URL_PATH))->assertOk()->assertHeader('Content-Type', 'image/png');
     $mark = $this->get(parse_url($saved['pictures']['mark'], PHP_URL_PATH))->assertOk()->assertHeader('Content-Type', 'image/svg+xml')->content();
-    expect(strtolower($mark))->toContain(strtolower($saved['main']))->not->toContain(strtolower(config('brand.main')));
+    expect(strtolower($mark))->toContain(strtolower($saved['main']))->not->toContain(strtolower(config('brand.main')))
+        ->and(Brand::mark('#112233', '#EEDDCC'))->toContain('#112233', '#EEDDCC')->not->toContain(...config('brand.sign'));
     brandCall('face')->assertJsonPath('title', 'নতুন টাইটেল')->assertJsonPath('title_en', 'New Name')->assertJsonPath('colours.main', $theme['main']);
     $this->get(route('manifest'))->assertJsonPath('name', 'নতুন টাইটেল')->assertJsonPath('icons.0.src', $saved['pictures']['app']);
     app()->setLocale('bn');

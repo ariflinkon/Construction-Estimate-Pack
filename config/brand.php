@@ -5,8 +5,10 @@ return [
     'name' => 'এস্টিমেট প্যাক', 'name_en' => 'Estimate Pack',
     'title' => 'কনস্ট্রাকশন এস্টিমেট ও BOQ প্রো', 'title_en' => 'Construction Estimate & BOQ Pro',
 
-    // The two colours in resources/css/app.css and public/favicon.svg, written the same way.
+    // The two colours in resources/css/app.css.
     'main' => '#1B4F8A', 'accent' => '#FFB703',
+    // The two colours of public/favicon.svg, written the same way.
+    'sign' => ['#2A4E45', '#D8FF85'],
     'ground' => '#F3F5F8', 'ink' => '#101828', 'sunk' => '#E9EEF4',
 
     // The shade of the bar of a phone, and of the ground the supporting colour stands on.
