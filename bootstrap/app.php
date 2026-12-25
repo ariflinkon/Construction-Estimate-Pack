@@ -25,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // An estimate comes back exactly as it was sent, empty names included.
         $middleware->convertEmptyStringsToNull(except: [fn (Request $request): bool => $request->is('projects*', '*/projects*')]);
         // geckox.net signs these calls instead.
-        $middleware->validateCsrfTokens(except: ['*site/setup', '*site/setup/save', '*site/access-changed']);
+        $middleware->validateCsrfTokens(except: ['*site/face', '*site/admin/*', '*site/setup', '*site/setup/save', '*site/access-changed']);
         $middleware->redirectGuestsTo(fn (): string => route('login'));
         $middleware->redirectUsersTo(fn (): string => route('projects.index'));
     })

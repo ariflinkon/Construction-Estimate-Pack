@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BrandController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SettingsController;
@@ -25,6 +26,19 @@ Route::withoutMiddleware(HandleInertiaRequests::class)->middleware('throttle:600
     Route::post('site/setup', [SiteSetupController::class, 'show'])->name('site.setup');
     Route::post('site/setup/save', [SiteSetupController::class, 'store'])->name('site.setup.save');
     Route::post('site/access-changed', [SiteSetupController::class, 'changed'])->name('site.access-changed');
+});
+
+// The sign and the pictures of the software, for everybody and without a session (App\Support\Brand).
+Route::withoutMiddleware('web')->group(function (): void {
+    Route::get('brand/{file}', [BrandController::class, 'picture'])->where('file', '[a-f0-9]{40}\.(png|svg)')->name('brand.picture');
+    Route::get('brand-mark/{main}-{accent}.svg', [BrandController::class, 'mark'])->where(['main' => '[a-fA-F0-9]{6}', 'accent' => '[a-fA-F0-9]{6}'])->name('brand.mark');
+});
+// What an administrator of geckox.net chooses on the Branding page. Each call is signed.
+Route::withoutMiddleware(HandleInertiaRequests::class)->middleware('throttle:300,1,site.brand')->controller(BrandController::class)->prefix('site')->group(function (): void {
+    Route::post('face', 'face')->name('site.face');
+    Route::post('admin/branding', 'show')->name('site.branding');
+    Route::post('admin/branding/save', 'save')->name('site.branding.save');
+    Route::post('admin/branding/back', 'back')->name('site.branding.back');
 });
 
 Route::middleware(['auth', 'customer'])->group(function (): void {

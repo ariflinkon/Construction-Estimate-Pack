@@ -1,7 +1,8 @@
 import { usePage } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 import { ButtonAnchor } from '@/components/ui';
-import { Brand, Flash, LanguageButton, ThemeButton } from '@/layouts/shared';
+import { Brand } from '@/components/brand';
+import { Flash, LanguageButton, ThemeButton } from '@/layouts/shared';
 import { useText } from '@/lib/i18n';
 import { to } from '@/lib/path';
 import type { Shared } from '@/types';
@@ -16,7 +17,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
             <header className="deep">
                 <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-1 gap-y-3 px-4 py-3 sm:px-6">
                     <a href={site} className="mr-auto min-w-0 rounded-lg">
-                        <Brand />
+                        <Brand ground="dark" />
                     </a>
                     <LanguageButton />
                     <span className="max-sm:hidden">

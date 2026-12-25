@@ -13,7 +13,8 @@ import {
 } from 'lucide-react';
 import { type PropsWithChildren, useState } from 'react';
 import { Dialog, Notice } from '@/components/ui';
-import { Brand, Flash, LanguageButton, Mark, ThemeButton } from '@/layouts/shared';
+import { Brand, Mark } from '@/components/brand';
+import { Flash, LanguageButton, ThemeButton } from '@/layouts/shared';
 import { type Key, useText } from '@/lib/i18n';
 import { to } from '@/lib/path';
 import type { Shared } from '@/types';
@@ -42,6 +43,7 @@ const adminItem: Item = { href: '/admin/rates', label: 'nav.admin', icon: Upload
 export default function AppLayout({ children }: PropsWithChildren) {
     const { props, url } = usePage<Shared>();
     const { t, days } = useText();
+    const { brand } = props;
     const [open, setOpen] = useState(false);
     const [wide, setWide] = useState(wasOpen);
     const { user, access, site, plansPage } = props;
@@ -133,7 +135,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
                         href={to('/projects')}
                         className={`rounded-lg pt-2 ${wide ? 'mb-6 px-2' : 'mb-4 justify-self-center self-center'}`}
                     >
-                        {wide ? <Brand /> : <Mark title="GeckoX Construction Estimate Pack" />}
+                        {wide ? <Brand ground="dark" /> : <Mark title={brand.name} />}
                     </Link>
                     <nav id="side-menu" className="grid gap-1" aria-label={t('nav.main')}>
                         {(user?.is_admin ? [...items, adminItem] : items).map(wide ? entry : smallEntry)}
@@ -175,7 +177,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
             <div className="min-w-0 pb-24 lg:pb-0">
                 <header className="no-print deep flex items-center justify-between px-4 py-2.5 lg:hidden">
                     <Link href={to('/projects')} className="min-w-0 rounded-lg">
-                        <Brand />
+                        <Brand ground="dark" />
                     </Link>
                     <button type="button" onClick={() => setOpen(true)} aria-label={t('nav.menu')} className="rounded-full p-1">
                         {initial}
