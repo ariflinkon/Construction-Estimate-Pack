@@ -135,7 +135,7 @@ final class Brand
     /** The built-in sign in any two colours. */
     public static function mark(string $main, string $accent): string
     {
-        return strtr((string) file_get_contents(public_path('favicon.svg')), [config('brand.main') => $main, config('brand.accent') => $accent]);
+        return strtr((string) file_get_contents(public_path('favicon.svg')), array_combine(config('brand.sign'), [$main, $accent]));
     }
 
     /**
